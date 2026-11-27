@@ -28,6 +28,8 @@ This module is called internally by the Azure and Cloud Run modules. It is not i
 
 When `enable_monitoring = true`, the module also adds the shared imgproxy OpenTelemetry environment variables and points OTLP export to `otel_exporter_endpoint` (default `http://localhost:4318`) under `otel_service_name` (default `imgproxy`).
 
+`cache_use` (`s3`, `gcs` or `abs`) and `cache_bucket` set `IMGPROXY_CACHE_USE` and `IMGPROXY_CACHE_BUCKET` for the Pro result cache; entries in `environment` override them.
+
 `secrets` is merged last, so its entries override the dedicated `*_secret` variables.
 
 ## Validation

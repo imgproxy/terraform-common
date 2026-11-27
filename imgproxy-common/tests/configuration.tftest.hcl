@@ -109,6 +109,44 @@ run "storage_env_var" {
   }
 }
 
+run "result_cache_env_vars" {
+  command = plan
+
+  variables {
+    cache_use    = "s3"
+    cache_bucket = "my-cache"
+  }
+
+  assert {
+    condition     = output.env_vars["IMGPROXY_CACHE_USE"] == "s3" && output.env_vars["IMGPROXY_CACHE_BUCKET"] == "my-cache"
+    error_message = "cache_use and cache_bucket must set IMGPROXY_CACHE_USE and IMGPROXY_CACHE_BUCKET"
+  }
+}
+
+run "no_result_cache_by_default" {
+  command = plan
+
+  assert {
+    condition     = !contains(keys(output.env_vars), "IMGPROXY_CACHE_USE") && !contains(keys(output.env_vars), "IMGPROXY_CACHE_BUCKET")
+    error_message = "Cache variables must not be set without cache_bucket"
+  }
+}
+
+run "environment_overrides_result_cache" {
+  command = plan
+
+  variables {
+    cache_use    = "s3"
+    cache_bucket = "my-cache"
+    environment  = { IMGPROXY_CACHE_BUCKET = "other" }
+  }
+
+  assert {
+    condition     = output.env_vars["IMGPROXY_CACHE_BUCKET"] == "other"
+    error_message = "An explicit environment entry must override the computed cache variable"
+  }
+}
+
 # ── CDN cache key ─────────────────────────────────────────────────────────────
 
 run "no_cdn_headers_by_default" {
